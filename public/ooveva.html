@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OOVEVA — The In House Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #F5EFE0;
+    --beige: #EAE0CA;
+    --warm-white: #FAF6EE;
+    --olive: #3D5A3E;
+    --olive-light: #5A7A5B;
+    --olive-dark: #2A3D2B;
+    --brown: #7A5C3A;
+    --brown-light: #C4955A;
+    --charcoal: #2C2C2A;
+    --text-muted: #7A7468;
+    --gold: #C4955A;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--warm-white);
+    color: var(--charcoal);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+
+  nav.scrolled {
+    background: rgba(245, 239, 224, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(61, 90, 62, 0.12);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--olive-dark);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--charcoal);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--olive); }
+
+  .nav-cta {
+    background: var(--olive);
+    color: var(--cream) !important;
+    padding: 0.5rem 1.3rem;
+    border-radius: 2px;
+  }
+
+  .nav-cta:hover { background: var(--olive-dark); color: var(--cream) !important; }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+
+  .hamburger span {
+    width: 24px;
+    height: 2px;
+    background: var(--charcoal);
+    transition: all 0.3s;
+    display: block;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    background: var(--olive-dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 6rem 2rem 4rem;
+  }
+
+  .hero-bg-pattern {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(90, 122, 91, 0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(196, 149, 90, 0.15) 0%, transparent 60%);
+  }
+
+  .hero-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(234, 224, 202, 0.08);
+  }
+
+  .hero-ring:nth-child(1) { width: 500px; height: 500px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  .hero-ring:nth-child(2) { width: 700px; height: 700px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  .hero-ring:nth-child(3) { width: 950px; height: 950px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+  .hero-content { position: relative; z-index: 2; max-width: 780px; }
+
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.4s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-tagline {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: rgba(245, 239, 224, 0.6);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.6s forwards;
+  }
+
+  .hero-divider {
+    margin: 2rem auto;
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s forwards;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: rgba(245, 239, 224, 0.75);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.8s forwards;
+  }
+
+  .hero-actions {
+    margin-top: 2.8rem;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.9s 1s forwards;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--olive-dark);
+    padding: 0.9rem 2.2rem;
+    font-size: 0.82rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.25s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    background: var(--cream);
+    transform: translateY(-2px);
+  }
+
+  .btn-outline {
+    border: 1px solid rgba(245, 239, 224, 0.4);
+    color: var(--cream);
+    padding: 0.9rem 2.2rem;
+    font-size: 0.82rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.25s;
+    display: inline-block;
+  }
+
+  .btn-outline:hover {
+    background: rgba(245, 239, 224, 0.08);
+    border-color: var(--cream);
+  }
+
+  .hero-hours {
+    margin-top: 3.5rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    color: rgba(245, 239, 224, 0.4);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.9s 1.1s forwards;
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s 1.4s forwards;
+  }
+
+  .scroll-indicator span {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: rgba(245, 239, 224, 0.3);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(196,149,90,0.6), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  /* ── SECTIONS GENERAL ── */
+  section { padding: 6rem 2rem; }
+
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 600;
+    color: var(--olive-dark);
+    line-height: 1.2;
+  }
+
+  .section-title em { font-style: italic; color: var(--brown-light); }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* ── ABOUT ── */
+  #about {
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #about::before {
+    content: 'OOVEVA';
+    position: absolute;
+    right: -2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 12rem;
+    font-weight: 700;
+    color: rgba(61, 90, 62, 0.04);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .about-image-stack {
+    position: relative;
+    height: 480px;
+  }
+
+  .about-img-main {
+    width: 75%;
+    height: 380px;
+    background: var(--beige);
+    border-radius: 4px;
+    position: absolute;
+    top: 0; left: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-img-accent {
+    width: 55%;
+    height: 260px;
+    background: var(--olive);
+    border-radius: 4px;
+    position: absolute;
+    bottom: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .img-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: rgba(61, 90, 62, 0.3);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .img-placeholder svg { opacity: 0.3; }
+
+  .about-text { position: relative; }
+
+  .about-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-style: italic;
+    color: var(--olive);
+    line-height: 1.5;
+    margin: 1.5rem 0;
+    padding-left: 1.5rem;
+    border-left: 2px solid var(--gold);
+  }
+
+  .about-body {
+    color: var(--text-muted);
+    line-height: 1.85;
+    font-weight: 300;
+    font-size: 0.97rem;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(61,90,62,0.12);
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--olive);
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+  }
+
+  /* ── MENU ── */
+  #menu { background: var(--warm-white); }
+
+  .menu-tabs {
+    display: flex;
+    gap: 0;
+    margin: 3rem 0 2.5rem;
+    border-bottom: 1px solid rgba(61,90,62,0.15);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .menu-tabs::-webkit-scrollbar { display: none; }
+
+  .menu-tab {
+    padding: 0.85rem 1.8rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.25s;
+    white-space: nowrap;
+    font-family: 'Jost', sans-serif;
+    font-weight: 500;
+  }
+
+  .menu-tab.active {
+    color: var(--olive);
+    border-bottom-color: var(--olive);
+  }
+
+  .menu-tab:hover { color: var(--olive); }
+
+  .menu-panel { display: none; }
+  .menu-panel.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1px; background: rgba(61,90,62,0.08); border: 1px solid rgba(61,90,62,0.08); }
+
+  .menu-item {
+    background: var(--warm-white);
+    padding: 1.6rem 1.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: background 0.2s;
+    cursor: default;
+  }
+
+  .menu-item:hover { background: var(--cream); }
+
+  .menu-item-info { flex: 1; }
+
+  .menu-item-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--charcoal);
+    margin-bottom: 0.3rem;
+  }
+
+  .menu-item-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .menu-item-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--olive);
+    white-space: nowrap;
+  }
+
+  .menu-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--olive);
+    color: var(--cream);
+    padding: 0.2rem 0.5rem;
+    border-radius: 1px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+    font-family: 'Jost', sans-serif;
+    font-weight: 500;
+  }
+
+  /* ── LIVE MUSIC ── */
+  #events {
+    background: var(--olive-dark);
+    color: var(--cream);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #events .section-title { color: var(--cream); }
+
+  .events-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(90,122,91,0.3) 0%, transparent 70%);
+  }
+
+  .events-content { position: relative; z-index: 1; }
+
+  .event-card {
+    background: rgba(245, 239, 224, 0.06);
+    border: 1px solid rgba(245, 239, 224, 0.12);
+    border-radius: 4px;
+    padding: 2.5rem;
+    max-width: 600px;
+    margin: 2.5rem auto 0;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .event-card::before {
+    content: '♪';
+    position: absolute;
+    right: 1.5rem;
+    top: 1rem;
+    font-size: 5rem;
+    opacity: 0.06;
+    font-family: serif;
+  }
+
+  .event-date {
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+
+  .event-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+
+  .event-details {
+    font-size: 0.85rem;
+    color: rgba(245,239,224,0.6);
+    font-weight: 300;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .event-slots {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .slot-badge {
+    background: rgba(196,149,90,0.15);
+    border: 1px solid rgba(196,149,90,0.3);
+    color: var(--gold);
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    border-radius: 2px;
+  }
+
+  .event-reserve {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--olive-dark);
+    padding: 0.8rem 2rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.25s;
+  }
+
+  .event-reserve:hover { background: var(--cream); }
+
+  /* ── GALLERY ── */
+  #gallery { background: var(--beige); }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto;
+    gap: 12px;
+    margin-top: 3rem;
+  }
+
+  .gallery-item {
+    background: var(--cream);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .gallery-item:nth-child(1) { grid-column: span 2; }
+  .gallery-item:nth-child(4) { grid-row: span 2; }
+
+  .gallery-inner {
+    width: 100%;
+    padding-bottom: 70%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--beige);
+  }
+
+  .gallery-item:nth-child(1) .gallery-inner { padding-bottom: 45%; }
+  .gallery-item:nth-child(4) .gallery-inner { padding-bottom: 140%; }
+
+  .gallery-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: rgba(61,90,62,0.25);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .gallery-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(42, 61, 43, 0);
+    transition: background 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gallery-item:hover .gallery-overlay { background: rgba(42, 61, 43, 0.35); }
+
+  /* ── VISIT ── */
+  #visit { background: var(--warm-white); }
+
+  .visit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+    margin-top: 3rem;
+  }
+
+  .visit-info { }
+
+  .info-block {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(61,90,62,0.1);
+  }
+
+  .info-block:last-child { border-bottom: none; margin-bottom: 0; }
+
+  .info-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+
+  .info-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    color: var(--charcoal);
+    line-height: 1.5;
+  }
+
+  .info-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+    font-weight: 300;
+  }
+
+  .visit-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+
+  .visit-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem 1.5rem;
+    background: var(--cream);
+    border: 1px solid rgba(61,90,62,0.15);
+    border-radius: 3px;
+    text-decoration: none;
+    color: var(--charcoal);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    font-family: 'Jost', sans-serif;
+  }
+
+  .visit-btn:hover {
+    background: var(--olive);
+    color: var(--cream);
+    border-color: var(--olive);
+  }
+
+  .visit-btn svg { flex-shrink: 0; }
+
+  .map-placeholder {
+    background: var(--beige);
+    border-radius: 4px;
+    height: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    border: 1px solid rgba(61,90,62,0.1);
+    color: var(--text-muted);
+  }
+
+  .map-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .map-address {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--olive);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .map-cta {
+    display: inline-block;
+    margin-top: 0.5rem;
+    background: var(--olive);
+    color: var(--cream);
+    padding: 0.7rem 1.8rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .map-cta:hover { background: var(--olive-dark); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--olive-dark);
+    color: var(--cream);
+    padding: 3.5rem 2rem 2rem;
+  }
+
+  .footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 3rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid rgba(245,239,224,0.1);
+  }
+
+  .footer-brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-tagline {
+    font-size: 0.82rem;
+    color: rgba(245,239,224,0.5);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+
+  .footer-about {
+    font-size: 0.85rem;
+    color: rgba(245,239,224,0.55);
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 300px;
+  }
+
+  .footer-heading {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+  }
+
+  .footer-links { list-style: none; }
+
+  .footer-links li { margin-bottom: 0.6rem; }
+
+  .footer-links a {
+    font-size: 0.88rem;
+    color: rgba(245,239,224,0.6);
+    text-decoration: none;
+    transition: color 0.2s;
+    font-weight: 300;
+  }
+
+  .footer-links a:hover { color: var(--cream); }
+
+  .footer-bottom {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-top: 1.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-copy {
+    font-size: 0.78rem;
+    color: rgba(245,239,224,0.3);
+    font-weight: 300;
+  }
+
+  .footer-insta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: rgba(245,239,224,0.5);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-insta:hover { color: var(--gold); }
+
+  /* ── FLOATING WHATSAPP ── */
+  .whatsapp-float {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    background: #25D366;
+    color: #fff;
+    padding: 0.85rem 1.4rem 0.85rem 1rem;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    box-shadow: 0 4px 20px rgba(37, 211, 102, 0.35);
+    transition: all 0.3s;
+    font-family: 'Jost', sans-serif;
+  }
+
+  .whatsapp-float:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(37, 211, 102, 0.45);
+  }
+
+  .whatsapp-float svg { flex-shrink: 0; }
+
+  /* ── MOBILE MENU ── */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--cream);
+    z-index: 99;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+  }
+
+  .mobile-nav.open { display: flex; }
+
+  .mobile-nav a {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--olive-dark);
+    text-decoration: none;
+    font-style: italic;
+  }
+
+  .close-mobile {
+    position: absolute;
+    top: 1.5rem;
+    right: 2rem;
+    font-size: 2rem;
+    background: none;
+    border: none;
+    color: var(--charcoal);
+    cursor: pointer;
+    font-family: serif;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .about-image-stack { height: 320px; }
+
+    .gallery-grid { grid-template-columns: 1fr 1fr; }
+    .gallery-item:nth-child(1) { grid-column: span 2; }
+    .gallery-item:nth-child(4) { grid-row: auto; }
+
+    .visit-grid { grid-template-columns: 1fr; }
+    .map-placeholder { height: 260px; }
+
+    .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+
+    .whatsapp-float span { display: none; }
+    .whatsapp-float { padding: 1rem; border-radius: 50%; }
+
+    nav { padding: 1rem 1.5rem; }
+    section { padding: 4rem 1.5rem; }
+
+    .menu-panel.active { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">OOVEVA</a>
+  <ul class="nav-links">
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#visit" class="nav-cta">Find Us</a></li>
+  </ul>
+  <button class="hamburger" onclick="document.querySelector('.mobile-nav').classList.add('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+  <button class="close-mobile" onclick="document.querySelector('.mobile-nav').classList.remove('open')">✕</button>
+  <a href="#about" onclick="document.querySelector('.mobile-nav').classList.remove('open')">Our Story</a>
+  <a href="#menu" onclick="document.querySelector('.mobile-nav').classList.remove('open')">Menu</a>
+  <a href="#events" onclick="document.querySelector('.mobile-nav').classList.remove('open')">Events</a>
+  <a href="#gallery" onclick="document.querySelector('.mobile-nav').classList.remove('open')">Gallery</a>
+  <a href="#visit" onclick="document.querySelector('.mobile-nav').classList.remove('open')">Find Us</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-pattern"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">The In House Café — Hanamkonda, Warangal</p>
+    <h1 class="hero-title">OO<em>VE</em>VA</h1>
+    <p class="hero-tagline">Eat &nbsp;•&nbsp; Sip &nbsp;•&nbsp; Indulge</p>
+    <div class="hero-divider"></div>
+    <p class="hero-sub">Indian &nbsp;|&nbsp; Continental &nbsp;|&nbsp; Coffee</p>
+    <div class="hero-actions">
+      <a href="#menu" class="btn-primary">View Menu</a>
+      <a href="#events" class="btn-outline">Live Events</a>
+    </div>
+    <p class="hero-hours">Open Daily &nbsp;·&nbsp; 8:00 AM – 11:00 PM</p>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-image-stack">
+        <div class="about-img-main">
+          <div class="img-placeholder">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <span>Cafe Photo</span>
+          </div>
+        </div>
+        <div class="about-img-accent">
+          <div class="img-placeholder" style="color:rgba(245,239,224,0.3)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span style="color:rgba(245,239,224,0.3); font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase;">Coffee & Vibes</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-text reveal">
+        <span class="section-label">Our Story</span>
+        <h2 class="section-title">A place to stay <em>a little longer</em></h2>
+        <blockquote class="about-quote">"Where every corner feels like home and every sip tells a story."</blockquote>
+        <p class="about-body">Tucked beside DMart in the heart of Hanamkonda, OOVEVA was born from a simple belief — that great food, honest coffee, and good company can turn any ordinary day into something worth remembering.<br><br>We serve Indian comfort food, continental favourites, and carefully brewed coffee in an atmosphere that feels warm, unhurried, and entirely yours.</p>
+        <div class="about-stats">
+          <div class="stat-item">
+            <div class="stat-num">8AM</div>
+            <div class="stat-label">Opens Daily</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">3</div>
+            <div class="stat-label">Cuisines</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">11PM</div>
+            <div class="stat-label">Last Orders</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="container">
+    <span class="section-label reveal">What We Serve</span>
+    <h2 class="section-title reveal">The <em>Menu</em></h2>
+    <div class="menu-tabs">
+      <button class="menu-tab active" onclick="switchTab(this,'coffee')">Coffee</button>
+      <button class="menu-tab" onclick="switchTab(this,'bites')">Bites &amp; Snacks</button>
+      <button class="menu-tab" onclick="switchTab(this,'mains')">Mains</button>
+      <button class="menu-tab" onclick="switchTab(this,'continental')">Continental</button>
+      <button class="menu-tab" onclick="switchTab(this,'desserts')">Desserts</button>
+    </div>
+
+    <!-- COFFEE -->
+    <div class="menu-panel active" id="tab-coffee">
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Espresso</div><div class="menu-item-desc">Pure, bold, short — our house roast</div></div><div class="menu-item-price">₹80</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Cappuccino <span class="menu-badge">Popular</span></div><div class="menu-item-desc">Velvety milk foam over double espresso</div></div><div class="menu-item-price">₹120</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Café Latte</div><div class="menu-item-desc">Smooth steamed milk, espresso, light froth</div></div><div class="menu-item-price">₹130</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Cold Brew</div><div class="menu-item-desc">12-hour slow brewed, served over ice</div></div><div class="menu-item-price">₹150</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Dalgona Coffee <span class="menu-badge">Popular</span></div><div class="menu-item-desc">Whipped coffee cloud over chilled milk</div></div><div class="menu-item-price">₹140</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Hazelnut Mocha</div><div class="menu-item-desc">Espresso, chocolate, hazelnut, steamed milk</div></div><div class="menu-item-price">₹160</div></div>
+    </div>
+
+    <!-- BITES -->
+    <div class="menu-panel" id="tab-bites">
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Loaded Fries <span class="menu-badge">Popular</span></div><div class="menu-item-desc">Crispy fries with cheese sauce, jalapeños, herbs</div></div><div class="menu-item-price">₹160</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Bruschetta</div><div class="menu-item-desc">Toasted sourdough, tomato, basil, olive oil</div></div><div class="menu-item-price">₹140</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Chicken Wings</div><div class="menu-item-desc">Crispy tossed wings, choice of sauce</div></div><div class="menu-item-price">₹220</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Veg Spring Rolls</div><div class="menu-item-desc">Crispy rolls, ginger chilli dip</div></div><div class="menu-item-price">₹130</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Paneer Tikka</div><div class="menu-item-desc">Tandoori marinated cottage cheese, mint chutney</div></div><div class="menu-item-price">₹180</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">OOVEVA Platter</div><div class="menu-item-desc">Chef's selection for two — best of all snacks</div></div><div class="menu-item-price">₹380</div></div>
+    </div>
+
+    <!-- MAINS -->
+    <div class="menu-panel" id="tab-mains">
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Butter Chicken</div><div class="menu-item-desc">Rich tomato gravy, tandoori chicken, naan</div></div><div class="menu-item-price">₹260</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Dal Makhani</div><div class="menu-item-desc">Slow cooked black lentils, butter, cream</div></div><div class="menu-item-price">₹180</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Veg Biryani</div><div class="menu-item-desc">Fragrant basmati, seasonal vegetables, raita</div></div><div class="menu-item-price">₹200</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Chicken Biryani <span class="menu-badge">Popular</span></div><div class="menu-item-desc">Dum style, whole spices, saffron, raita</div></div><div class="menu-item-price">₹240</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">OOVEVA Burger <span class="menu-badge">Signature</span></div><div class="menu-item-desc">Double patty, caramelised onion, house sauce</div></div><div class="menu-item-price">₹220</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Kadai Paneer</div><div class="menu-item-desc">Bell peppers, onion, cottage cheese, tandoori spices</div></div><div class="menu-item-price">₹200</div></div>
+    </div>
+
+    <!-- CONTINENTAL -->
+    <div class="menu-panel" id="tab-continental">
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Penne Arrabbiata</div><div class="menu-item-desc">Spicy tomato, garlic, parmesan, fresh basil</div></div><div class="menu-item-price">₹220</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Grilled Chicken Sandwich <span class="menu-badge">Popular</span></div><div class="menu-item-desc">Sourdough, grilled breast, lettuce, aioli, fries</div></div><div class="menu-item-price">₹240</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Mushroom Risotto</div><div class="menu-item-desc">Arborio rice, wild mushrooms, parmesan, thyme</div></div><div class="menu-item-price">₹260</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Classic Caesar</div><div class="menu-item-desc">Romaine, croutons, parmesan, house caesar dressing</div></div><div class="menu-item-price">₹180</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">BBQ Chicken Pizza</div><div class="menu-item-desc">Thin crust, smoked chicken, BBQ, mozzarella</div></div><div class="menu-item-price">₹280</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Club Sandwich</div><div class="menu-item-desc">Triple layer, chicken, egg, bacon, fries</div></div><div class="menu-item-price">₹220</div></div>
+    </div>
+
+    <!-- DESSERTS -->
+    <div class="menu-panel" id="tab-desserts">
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Warm Brownie</div><div class="menu-item-desc">Belgian chocolate, vanilla ice cream, chocolate drizzle</div></div><div class="menu-item-price">₹160</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Cheesecake <span class="menu-badge">Popular</span></div><div class="menu-item-desc">New York style, berry compote</div></div><div class="menu-item-price">₹180</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Gulab Jamun</div><div class="menu-item-desc">Served warm with kulfi ice cream</div></div><div class="menu-item-price">₹120</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Waffles</div><div class="menu-item-desc">Crispy waffles, Nutella, fresh fruit, whipped cream</div></div><div class="menu-item-price">₹180</div></div>
+    </div>
+
+    <p style="margin-top:1.5rem; font-size:0.78rem; color:var(--text-muted); letter-spacing:0.05em;">
+      * Menu is indicative. Please confirm current prices and availability at the cafe. Prices are subject to change.
+    </p>
+  </div>
+</section>
+
+<!-- LIVE EVENTS -->
+<section id="events">
+  <div class="events-bg"></div>
+  <div class="container events-content">
+    <span class="section-label">Live at OOVEVA</span>
+    <h2 class="section-title reveal">Music, Moments &amp; <em>Magic</em></h2>
+    <p style="margin-top:1rem; color:rgba(245,239,224,0.6); font-weight:300; max-width:500px; margin-left:auto; margin-right:auto;">We host live music nights regularly. Great food, great artists, even better company.</p>
+    <div class="event-card reveal">
+      <div class="event-date">Upcoming Event</div>
+      <div class="event-name">Live Music Night</div>
+      <div class="event-details">An evening of soulful performances in our intimate cafe setting. Reserve your table to avoid wait time.</div>
+      <div class="event-slots">
+        <span class="slot-badge">Slot 1 — 6:00–7:30 PM</span>
+        <span class="slot-badge">Slot 2 — 8:00–9:30 PM</span>
+      </div>
+      <a href="https://wa.me/918977395454?text=Hi! I'd like to reserve a table for the live music event at OOVEVA." class="event-reserve" target="_blank">Reserve Your Table</a>
+    </div>
+    <p style="margin-top:1.5rem; font-size:0.78rem; color:rgba(245,239,224,0.3); letter-spacing:0.1em;">Follow @cafe_ooveva on Instagram for upcoming event dates</p>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="container">
+    <span class="section-label reveal">The Atmosphere</span>
+    <h2 class="section-title reveal">Step <em>Inside</em></h2>
+    <div class="gallery-grid">
+      <div class="gallery-item"><div class="gallery-inner"><div class="gallery-placeholder"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Cafe Ambience</span></div><div class="gallery-overlay"></div></div></div>
+      <div class="gallery-item"><div class="gallery-inner"><div class="gallery-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg><span>Coffee</span></div><div class="gallery-overlay"></div></div></div>
+      <div class="gallery-item"><div class="gallery-inner"><div class="gallery-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><path d="m8 14 2-2 2 2 4-4"/></svg><span>Live Music</span></div><div class="gallery-overlay"></div></div></div>
+      <div class="gallery-item"><div class="gallery-inner"><div class="gallery-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Food</span></div><div class="gallery-overlay"></div></div></div>
+      <div class="gallery-item"><div class="gallery-inner"><div class="gallery-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Interior</span></div><div class="gallery-overlay"></div></div></div>
+      <div class="gallery-item"><div class="gallery-inner"><div class="gallery-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Desserts</span></div><div class="gallery-overlay"></div></div></div>
+    </div>
+    <p style="margin-top:1.5rem; font-size:0.82rem; color:var(--text-muted); text-align:center;">📸 Replace placeholder boxes with real cafe photos before launch</p>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section id="visit">
+  <div class="container">
+    <span class="section-label reveal">Come In</span>
+    <h2 class="section-title reveal">Find <em>Us</em></h2>
+    <div class="visit-grid">
+      <div class="visit-info reveal">
+        <div class="info-block">
+          <div class="info-label">Address</div>
+          <div class="info-value">Beside DMart Lane<br>Hanamkonda, Warangal<br>Telangana</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Hours</div>
+          <div class="info-value">8:00 AM – 11:00 PM</div>
+          <div class="info-sub">Open every day</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Reservations</div>
+          <div class="info-value">+91 89773 95454</div>
+          <div class="info-sub">Call or WhatsApp to book a table</div>
+        </div>
+        <div class="visit-actions">
+          <a href="https://maps.app.goo.gl/GQB8KSaBEbw1Kghz5" target="_blank" class="visit-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Get Directions on Google Maps
+          </a>
+          <a href="https://wa.me/918977395454?text=Hi OOVEVA! I'd like to make a reservation." target="_blank" class="visit-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1zm0 0a5 5 0 0 0 5 5m0 0h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1z"/></svg>
+            WhatsApp Us for Reservations
+          </a>
+          <a href="tel:+919724631430" class="visit-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.77 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.95a16 16 0 0 0 6.29 6.29l1.21-1.21a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call: 097246 31430
+          </a>
+          <a href="https://www.instagram.com/cafe_ooveva" target="_blank" class="visit-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+            @cafe_ooveva on Instagram
+          </a>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="map-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div class="map-label">Located In Hanamkonda</div>
+          <div class="map-address">Beside DMart Lane<br>Hanamkonda, Warangal</div>
+          <a href="https://maps.app.goo.gl/GQB8KSaBEbw1Kghz5" target="_blank" class="map-cta">Open in Google Maps</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand-name">OOVEVA</div>
+      <div class="footer-tagline">Eat • Sip • Indulge</div>
+      <p class="footer-about">The In House Café & Kitchen. Serving Indian, Continental and Coffee in the heart of Hanamkonda. Open daily 8 AM – 11 PM.</p>
+    </div>
+    <div>
+      <div class="footer-heading">Quick Links</div>
+      <ul class="footer-links">
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#events">Live Events</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#visit">Find Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">Contact</div>
+      <ul class="footer-links">
+        <li><a href="tel:+919724631430">097246 31430</a></li>
+        <li><a href="https://wa.me/918977395454" target="_blank">WhatsApp Us</a></li>
+        <li><a href="https://www.instagram.com/cafe_ooveva" target="_blank">@cafe_ooveva</a></li>
+        <li><a href="https://maps.app.goo.gl/GQB8KSaBEbw1Kghz5" target="_blank">Get Directions</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 OOVEVA — The In House Café. Hanamkonda, Warangal.</span>
+    <a href="https://www.instagram.com/cafe_ooveva" target="_blank" class="footer-insta">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
+      @cafe_ooveva
+    </a>
+  </div>
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+<a href="https://wa.me/918977395454?text=Hi OOVEVA! I'd like to know more." target="_blank" class="whatsapp-float">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12.004 2C6.477 2 2 6.477 2 12c0 1.885.52 3.75 1.508 5.38L2 22l4.703-1.474A9.96 9.96 0 0 0 12.004 22C17.53 22 22 17.523 22 12c0-5.523-4.47-10-9.996-10zm0 18.21a8.2 8.2 0 0 1-4.178-1.143l-.298-.178-3.096.97.979-3.017-.195-.31A8.196 8.196 0 0 1 3.79 12c0-4.534 3.689-8.22 8.213-8.22 4.524 0 8.213 3.686 8.213 8.22 0 4.534-3.689 8.21-8.212 8.21z"/></svg>
+  <span>Chat with us</span>
+</a>
+
+<script>
+  // Nav scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Menu tabs
+  function switchTab(btn, id) {
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + id).classList.add('active');
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

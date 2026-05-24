@@ -1,0 +1,533 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OOVEVA — Admin Orders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--cream:#F5EFE0;--beige:#EAE0CA;--warm:#FAF6EE;--olive:#3D5A3E;--olive-dark:#2A3D2B;--gold:#C4955A;--text:#2C2C2A;--muted:#726d62}
+    *{box-sizing:border-box}
+    body{font-family:'Jost',system-ui,Arial;margin:0;background:linear-gradient(180deg,#f7f2e8 0%,#f3efe5 100%);color:var(--text)}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px 18px 36px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+    .brand{display:flex;flex-direction:column;gap:4px}
+    .brand h1{margin:0;font-family:'Playfair Display',serif;font-size:2rem;color:var(--olive-dark)}
+    .brand p{margin:0;color:var(--muted)}
+    .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{border:none;border-radius:10px;padding:10px 14px;font-size:.9rem;font-weight:600;cursor:pointer}
+    .btn-primary{background:var(--olive);color:var(--cream)}
+    .btn-ghost{background:#fff;color:var(--olive-dark);border:1px solid rgba(61,90,62,.18)}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+    .stat{background:rgba(255,255,255,.8);backdrop-filter:blur(8px);border:1px solid rgba(61,90,62,.08);border-radius:16px;padding:14px 16px;box-shadow:0 10px 24px rgba(0,0,0,.04)}
+    .stat .label{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+    .stat .value{margin-top:6px;font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--olive-dark)}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+    .left-top{display:flex;align-items:center;gap:14px}
+    .top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .hamburger{width:42px;height:42px;border-radius:12px;background:#fff;border:1px solid rgba(61,90,62,.18);display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 10px;cursor:pointer}
+    .hamburger span{display:block;height:2px;background:var(--olive-dark);border-radius:2px}
+    .nav-drawer,.menu-panel{background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border:1px solid rgba(61,90,62,.08);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 10px 24px rgba(0,0,0,.05)}
+    .nav-drawer-inner{display:flex;gap:10px;flex-wrap:wrap}
+    .nav-pill{padding:8px 12px;border-radius:999px;border:1px solid rgba(61,90,62,.12);background:#fff;color:var(--muted);font-size:.84rem}
+    .nav-pill.active{background:rgba(61,90,62,.08);color:var(--olive-dark);border-color:rgba(61,90,62,.18)}
+    .menu-panel-head,.panel-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .panel-title{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--olive-dark)}
+    .panel-sub{font-size:.86rem;color:var(--muted);margin-top:3px}
+    .menu-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+    .menu-chip{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid rgba(61,90,62,.1);border-radius:14px;background:#fff;cursor:pointer}
+    .menu-chip input{margin-top:4px;accent-color:var(--olive)}
+    .menu-chip strong{display:block;font-size:.94rem;color:var(--olive-dark)}
+    .menu-chip small{display:block;font-size:.78rem;color:var(--muted);margin-top:3px}
+    .stats-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+    .stat-card{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border:1px solid rgba(61,90,62,.08);border-radius:16px;padding:14px 16px;box-shadow:0 10px 24px rgba(0,0,0,.04)}
+    .stat-card span{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    .stat-card strong{display:block;margin-top:6px;font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--olive-dark)}
+    .stat-revenue strong{color:var(--gold)}
+    .main-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:14px;align-items:start}
+    .panel{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border:1px solid rgba(61,90,62,.08);border-radius:18px;padding:16px;box-shadow:0 10px 24px rgba(0,0,0,.05)}
+    .cards-list{display:flex;flex-direction:column;gap:10px}
+    .order-card{background:#fff;padding:14px;border-radius:16px;border:1px solid rgba(61,90,62,.08);box-shadow:0 8px 18px rgba(0,0,0,.04)}
+    .order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+    .order-title{font-family:'Playfair Display',serif;font-size:1.12rem;color:var(--olive-dark)}
+    .status-badge{padding:6px 10px;border-radius:999px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+    .status-badge.sent{background:rgba(61,90,62,.12);color:var(--olive-dark)}
+    .status-badge.queued{background:rgba(196,149,90,.12);color:#7b5b33}
+    .status-badge.delivered{background:rgba(61,90,62,.16);color:var(--olive-dark)}
+    .order-items{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+    .item-row{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;border-bottom:1px dashed rgba(61,90,62,.12);padding-bottom:6px}
+    .order-actions{display:flex;justify-content:flex-end;margin-top:10px}
+    .table-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .table-card{padding:14px;border-radius:16px;border:1px solid rgba(61,90,62,.08);background:#fff;box-shadow:0 8px 18px rgba(0,0,0,.04);display:flex;flex-direction:column;gap:8px}
+    .table-card.free{border-color:rgba(61,90,62,.14);background:rgba(61,90,62,.04)}
+    .table-card.locked{border-color:rgba(196,149,90,.24);background:rgba(196,149,90,.08)}
+    .table-card.occupied{border-color:rgba(178,74,62,.24);background:rgba(178,74,62,.08)}
+    .table-card.bill{border-color:rgba(196,149,90,.34);background:rgba(196,149,90,.14)}
+    .table-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .pill{padding:5px 9px;border-radius:999px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
+    .pill.free{background:rgba(61,90,62,.12);color:var(--olive-dark)}
+    .pill.locked{background:rgba(196,149,90,.2);color:#7b5b33}
+    .pill.occupied{background:rgba(178,74,62,.18);color:#8f3d30}
+    .pill.bill{background:rgba(196,149,90,.26);color:#7b5b33}
+    .table-card .btn{width:100%}
+    .empty{padding:10px 2px;color:var(--muted);font-size:.92rem}
+    .small{font-size:.82rem;color:var(--muted)}
+    .hidden{display:none !important}
+    #logout{padding:10px 14px;border-radius:10px;background:#fff;border:1px solid #d8d2c5;cursor:pointer}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    @media(max-width:1100px){.stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.main-grid{grid-template-columns:1fr}.table-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:640px){.stats-strip{grid-template-columns:1fr}.table-grid{grid-template-columns:1fr}.topbar,.left-top,.top-actions{width:100%}.top-actions .btn{flex:1}}
+    @keyframes slideUp{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+    @keyframes slideDown{from{transform:translateY(0);opacity:1}to{transform:translateY(8px);opacity:0}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="left-top">
+        <button class="hamburger" id="navToggle" type="button" aria-label="Open navigation">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="brand">
+          <h1>OOVEVA Admin</h1>
+          <p>Live operations, menu control, and table monitoring</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-ghost" href="/qr.html">Table QR generator</a>
+        <button class="btn btn-ghost" id="menuToggleBtn" type="button">Menu Selection</button>
+        <button class="btn btn-primary" id="refreshBtn" type="button">Refresh</button>
+        <button class="btn btn-ghost" id="logout" type="button">Logout</button>
+      </div>
+    </div>
+
+    <div class="nav-drawer hidden" id="navDrawer">
+      <div class="nav-drawer-inner">
+        <div class="nav-pill active">Dashboard</div>
+        <div class="nav-pill">Orders</div>
+        <div class="nav-pill">Tables</div>
+        <div class="nav-pill">Menu Control</div>
+      </div>
+    </div>
+
+    <div class="menu-panel hidden" id="menuPanel">
+      <div class="menu-panel-head">
+        <div>
+          <div class="panel-title">Menu Visibility</div>
+          <div class="panel-sub">Enable or disable items customers can see and order</div>
+        </div>
+        <button class="btn btn-primary" id="saveMenuBtn" type="button">Save Menu</button>
+      </div>
+      <div id="menuControls" class="menu-controls">Loading menu…</div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-card"><span>Live Orders</span><strong id="statOrders">0</strong></div>
+      <div class="stat-card"><span>Pending Bills</span><strong id="statBills">0</strong></div>
+      <div class="stat-card"><span>Occupied Tables</span><strong id="statOccupied">0</strong></div>
+      <div class="stat-card"><span>Free Tables</span><strong id="statFree">8</strong></div>
+      <div class="stat-card stat-revenue"><span>Total Revenue Today</span><strong id="statRevenue">₹0</strong></div>
+    </div>
+
+    <div class="main-grid">
+      <section class="panel orders-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Live Orders</div>
+            <div class="panel-sub">Detailed table-wise order list</div>
+          </div>
+        </div>
+        <div id="orders" class="cards-list">Loading orders…</div>
+      </section>
+
+      <section class="panel tables-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Table Status</div>
+            <div class="panel-sub">Locked, bill pending, and free tables</div>
+          </div>
+        </div>
+        <div id="tableGrid" class="table-grid">Loading tables…</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const TABLES = Array.from({ length: 8 }, (_, i) => 'T' + (i + 1));
+    const ordersEl = document.getElementById('orders');
+    const tableGridEl = document.getElementById('tableGrid');
+    const menuControlsEl = document.getElementById('menuControls');
+    const statOrders = document.getElementById('statOrders');
+    const statBills = document.getElementById('statBills');
+    const statOccupied = document.getElementById('statOccupied');
+    const statFree = document.getElementById('statFree');
+    const statRevenue = document.getElementById('statRevenue');
+    const navDrawer = document.getElementById('navDrawer');
+    const menuPanel = document.getElementById('menuPanel');
+
+    let ordersCache = [];
+    let locksCache = [];
+    let checkoutRequestsCache = [];
+    let menuCache = [];
+
+    function money(n){ return '₹' + (Number(n) || 0).toLocaleString('en-IN'); }
+
+    async function readJsonResponse(res){
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new Error(text || `Request failed with status ${res.status}`);
+      }
+    }
+
+    function orderAmount(order){
+      return (order.items || []).reduce((sum, it) => {
+        if (it.cancelled) return sum;
+        return sum + (Number(it.price) || 0) * (Number(it.qty) || 0);
+      }, 0);
+    }
+
+    function tableState(table){
+      const req = checkoutRequestsCache.find(r => r.table === table);
+      const lock = locksCache.find(l => l.table === table);
+      if (req) return { state: 'bill', label: 'Bill Pending', color: 'bill', req, lock };
+      if (lock) return { state: lock.hasOrdered ? 'occupied' : 'locked', label: lock.hasOrdered ? 'Occupied' : 'Locked', color: lock.hasOrdered ? 'occupied' : 'locked', req: null, lock };
+      return { state: 'free', label: 'Free', color: 'free', req: null, lock: null };
+    }
+
+    function tableTotal(table, sessionId){
+      return ordersCache
+        .filter(o => o.table === table && o.status !== 'cancelled' && (!sessionId || o.sessionId === sessionId))
+        .reduce((sum, o) => sum + orderAmount(o), 0);
+    }
+
+    function renderOrder(o){
+      const el = document.createElement('div');
+      el.className = 'order-card';
+      const head = document.createElement('div');
+      head.className = 'order-head';
+      head.innerHTML = `
+        <div>
+          <div class="order-title">Table ${o.table} · ${money(orderAmount(o))}</div>
+          <div class="small">${new Date(o.ts).toLocaleTimeString()} · ${o.customerName || '-'} · ${o.customerMobile || '-'}</div>
+        </div>
+      `;
+      const badge = document.createElement('span');
+      badge.className = 'status-badge ' + o.status;
+      badge.innerText = o.status;
+      head.appendChild(badge);
+      el.appendChild(head);
+
+      const itemsWrap = document.createElement('div');
+      itemsWrap.className = 'order-items';
+      (o.items || []).forEach(it => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        const left = document.createElement('div');
+        left.innerText = `${it.qty} × ${it.name}${it.cancelled ? ' (cancelled)' : ''}`;
+        const right = document.createElement('div');
+        right.style.display = 'flex';
+        right.style.alignItems = 'center';
+        right.style.gap = '8px';
+        const priceSpan = document.createElement('span');
+        priceSpan.innerText = '₹' + ((Number(it.price)||0) * (Number(it.qty)||0));
+        right.appendChild(priceSpan);
+        if (!it.cancelled && o.status !== 'delivered' && o.status !== 'paid') {
+          const cancelItemBtn = document.createElement('button');
+          cancelItemBtn.className = 'btn btn-ghost';
+          cancelItemBtn.style.padding = '.35rem .5rem';
+          cancelItemBtn.style.fontSize = '.8rem';
+          cancelItemBtn.innerText = 'Cancel Item';
+          cancelItemBtn.addEventListener('click', async () => {
+            if (!confirm('Cancel this item from the order?')) return;
+            cancelItemBtn.disabled = true;
+            try {
+              const r = await fetch('/admin/cancel-order-item', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: o.id, itemId: it.id })
+              });
+              const j = await readJsonResponse(r);
+              if (!j.ok) throw new Error(j.error || 'Failed');
+              await refreshAll();
+            } catch (e) { alert(e.message || 'Failed to cancel item'); cancelItemBtn.disabled = false; }
+          });
+          right.appendChild(cancelItemBtn);
+        }
+        row.appendChild(left);
+        row.appendChild(right);
+        itemsWrap.appendChild(row);
+      });
+      el.appendChild(itemsWrap);
+
+      const actions = document.createElement('div');
+      actions.className = 'order-actions';
+
+      if (o.status === 'sent') {
+        const markBtn = document.createElement('button');
+        markBtn.className = 'btn btn-primary';
+        markBtn.innerText = 'Mark Delivered';
+        markBtn.addEventListener('click', async () => {
+          markBtn.disabled = true;
+          try {
+            const r = await fetch('/admin/mark-delivered', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: o.id }) });
+            const j = await readJsonResponse(r);
+            if (!j.ok) throw new Error(j.error || 'Failed');
+            await refreshAll();
+          } catch (e) { alert(e.message || 'Failed'); markBtn.disabled = false; }
+        });
+        actions.appendChild(markBtn);
+      }
+
+      if (o.status === 'delivered') {
+        const age = Date.now() - (o.deliveredAt || 0);
+        const canUndo = age <= 60000;
+        const undoBtn = document.createElement('button');
+        undoBtn.className = 'btn btn-ghost';
+        undoBtn.innerText = 'Undo Delivered';
+        undoBtn.disabled = !canUndo;
+        undoBtn.addEventListener('click', async () => {
+          if (!confirm('Undo delivered status for this order?')) return;
+          undoBtn.disabled = true;
+          try {
+            const r = await fetch('/admin/undo-delivered', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: o.id }) });
+            const j = await readJsonResponse(r);
+            if (!j.ok) throw new Error(j.error || 'Failed');
+            await refreshAll();
+          } catch (e) { alert(e.message || 'Failed'); undoBtn.disabled = false; }
+        });
+        actions.appendChild(undoBtn);
+      }
+
+      if (o.status !== 'cancelled' && o.status !== 'delivered' && o.status !== 'paid') {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'btn btn-ghost';
+        cancelBtn.innerText = 'Cancel Order';
+        cancelBtn.addEventListener('click', async () => {
+          if (!confirm('Cancel the entire order?')) return;
+          cancelBtn.disabled = true;
+          try {
+            const r = await fetch('/admin/cancel-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: o.id }) });
+            const j = await readJsonResponse(r);
+            if (!j.ok) throw new Error(j.error || 'Failed');
+            await refreshAll();
+          } catch (e) { alert(e.message || 'Failed'); cancelBtn.disabled = false; }
+        });
+        actions.appendChild(cancelBtn);
+      }
+
+      el.appendChild(actions);
+      return el;
+    }
+
+    function renderMenuControl(item){
+      const row = document.createElement('label');
+      row.className = 'menu-chip';
+      row.innerHTML = `
+        <input type="checkbox" data-id="${item.id}" ${item.enabled ? 'checked' : ''}>
+        <span>
+          <strong>${item.name}</strong>
+          <small>${item.category} · ${money(item.price)}</small>
+        </span>
+      `;
+      return row;
+    }
+
+    function renderTableCard(table){
+      const info = tableState(table);
+      const card = document.createElement('div');
+      card.className = 'table-card ' + info.color;
+      const lock = info.lock;
+      const req = info.req;
+      const activeTotal = lock ? tableTotal(table, lock.sessionId) : 0;
+      const canGenerateBill = !!(lock && lock.hasOrdered && !req);
+      card.innerHTML = `
+        <div class="table-top">
+          <strong>${table}</strong>
+          <span class="pill ${info.color}">${info.label}</span>
+        </div>
+        <div class="small">${lock ? ('Customer: ' + (lock.customerName || '-') + ' · ' + (lock.customerMobile || '-')) : 'No active customer'}</div>
+        ${lock ? `<div class="small">Total Amount: <strong>${money(activeTotal)}</strong></div>` : ''}
+        <div class="small">${req ? ('Bill: ' + money(req.totalAmount)) : (lock ? 'Table locked' : 'Available')}</div>
+        ${req ? `<button class="btn btn-primary bill-btn" type="button">Process Bill</button>` : ''}
+        ${canGenerateBill ? `<button class="btn btn-primary create-bill-btn" type="button">Generate Bill</button>` : ''}
+        ${lock ? `<button class="btn btn-ghost reset-btn" type="button">Reset</button>` : ''}
+      `;
+
+      const billBtn = card.querySelector('.bill-btn');
+      if (billBtn) {
+        billBtn.addEventListener('click', async () => {
+          billBtn.disabled = true;
+          try {
+            const r = await fetch('/admin/process-checkout', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ checkoutId: req.id })
+            });
+            const j = await readJsonResponse(r);
+            if (!j.ok) throw new Error(j.error || 'Failed to process bill');
+            await refreshAll();
+          } catch (e) {
+            billBtn.disabled = false;
+            alert(e.message || 'Failed to process bill');
+          }
+        });
+      }
+
+      const createBillBtn = card.querySelector('.create-bill-btn');
+      if (createBillBtn) {
+        createBillBtn.addEventListener('click', async () => {
+          createBillBtn.disabled = true;
+          try {
+            const r = await fetch('/admin/create-checkout-request', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ table })
+            });
+            const j = await readJsonResponse(r);
+            if (!j.ok) throw new Error(j.error || 'Failed to create bill request');
+            await refreshTables();
+          } catch (e) {
+            createBillBtn.disabled = false;
+            alert(e.message || 'Failed to create bill request');
+          }
+        });
+      }
+
+      const resetBtn = card.querySelector('.reset-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', async () => {
+          await fetch('/admin/reset-table', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ table })
+          });
+          await refreshTables();
+        });
+      }
+      return card;
+    }
+
+    async function fetchMenuControls(){
+      const r = await fetch('/admin/menu-items');
+      const j = await readJsonResponse(r);
+      menuCache = Array.isArray(j.items) ? j.items : [];
+      menuControlsEl.innerHTML = '';
+      if (menuCache.length === 0) {
+        menuControlsEl.innerHTML = '<div class="empty">No menu items found</div>';
+        return;
+      }
+      menuCache.forEach(item => menuControlsEl.appendChild(renderMenuControl(item)));
+    }
+
+    function showToast(msg){
+      const id = Date.now();
+      const t = document.createElement('div');
+      t.style.cssText = 'position:fixed;bottom:20px;right:20px;background:var(--olive);color:var(--cream);padding:12px 16px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:.9rem;font-weight:600;z-index:9999;animation:slideUp .3s ease-out';
+      t.innerText = msg;
+      document.body.appendChild(t);
+      setTimeout(() => {
+        t.style.animation = 'slideDown .3s ease-out';
+        setTimeout(() => t.remove(), 300);
+      }, 2500);
+    }
+
+    async function saveMenuControls(){
+      const enabledIds = Array.from(menuControlsEl.querySelectorAll('input[type="checkbox"]:checked')).map(i => i.dataset.id);
+      const r = await fetch('/admin/menu-items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabledIds })
+      });
+      const j = await readJsonResponse(r);
+      if (!j.ok) return alert(j.error || 'Failed to save menu');
+      await fetchMenuControls();
+      showToast('Menu Saved');
+    }
+
+    async function fetchOrders(){
+      const r = await fetch('/orders');
+      const j = await readJsonResponse(r);
+      ordersCache = Array.isArray(j.orders) ? j.orders : [];
+      statOrders.innerText = String(ordersCache.filter(o => o.status !== 'delivered' && o.status !== 'paid').length);
+      statRevenue.innerText = money(ordersCache.filter(o => o.status === 'delivered' || o.status === 'paid').reduce((sum, o) => sum + orderAmount(o), 0));
+      ordersEl.innerHTML = '';
+      if (ordersCache.length === 0) {
+        ordersEl.innerHTML = '<div class="empty">No live orders</div>';
+        return;
+      }
+      ordersCache = Array.isArray(j.orders) ? j.orders : [];
+      // prepare display: non-paid orders (old->new), then delivered orders (oldest delivered first)
+      const nonPaid = ordersCache.filter(o => o.status !== 'paid').filter(o => o.status !== 'delivered').sort((a,b) => a.ts - b.ts);
+      const delivered = ordersCache.filter(o => o.status === 'delivered').sort((a,b) => (a.deliveredAt||0) - (b.deliveredAt||0));
+      const display = nonPaid.concat(delivered);
+      display.forEach(o => ordersEl.appendChild(renderOrder(o)));
+
+      // schedule a refresh to remove delivered orders after 1 minute from deliveredAt
+      ordersCache.forEach(o => {
+        if (o.status === 'delivered' && o.deliveredAt) {
+          const age = Date.now() - o.deliveredAt;
+          const left = 60000 - age;
+          if (left > 0) setTimeout(refreshAll, left + 50);
+          else setTimeout(refreshAll, 50);
+        }
+      });
+    }
+
+    async function fetchLocks(){
+      const r = await fetch('/table-locks');
+      const j = await readJsonResponse(r);
+      locksCache = Array.isArray(j.locks) ? j.locks : [];
+    }
+
+    async function fetchCheckoutRequests(){
+      const r = await fetch('/admin/checkout-requests');
+      const j = await readJsonResponse(r);
+      checkoutRequestsCache = Array.isArray(j.requests) ? j.requests : [];
+      statBills.innerText = String(checkoutRequestsCache.length);
+    }
+
+    function refreshStatsAndTables(){
+      const occupied = TABLES.filter(t => tableState(t).state !== 'free').length;
+      statOccupied.innerText = String(occupied);
+      statFree.innerText = String(TABLES.length - occupied);
+      tableGridEl.innerHTML = '';
+      TABLES.forEach(t => tableGridEl.appendChild(renderTableCard(t)));
+    }
+
+    async function refreshTables(){
+      await Promise.all([fetchLocks(), fetchCheckoutRequests()]);
+      refreshStatsAndTables();
+    }
+
+    async function refreshAll(){
+      await Promise.all([fetchOrders(), fetchLocks(), fetchCheckoutRequests(), fetchMenuControls()]);
+      refreshStatsAndTables();
+    }
+
+    document.getElementById('logout').addEventListener('click', async () => {
+      await fetch('/logout', { method: 'POST' });
+      location.href = '/login.html';
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', refreshAll);
+    document.getElementById('menuToggleBtn').addEventListener('click', () => menuPanel.classList.toggle('hidden'));
+    document.getElementById('navToggle').addEventListener('click', () => navDrawer.classList.toggle('hidden'));
+    document.getElementById('saveMenuBtn').addEventListener('click', saveMenuControls);
+
+    const wsProto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(wsProto + '://' + location.host);
+    ws.addEventListener('message', (ev) => {
+      try {
+        const data = JSON.parse(ev.data);
+        if (['new_order','order_cancelled','cancel_order','checkout_request','checkout_processed','order_delivered','order_updated','order_undelivered','order_paid'].includes(data.type)) {
+          refreshAll();
+        }
+      } catch {}
+    });
+
+    refreshAll();
+    setInterval(refreshAll, 10000);
+  </script>
+</body>
+</html>

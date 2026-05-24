@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OOVEVA — Table QR generator (Legacy)</title>
+  <style>body{font-family:system-ui,Arial;margin:24px;background:#f7f5f0;color:#222} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px} .card{background:white;padding:14px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.04);text-align:center} .small{font-size:0.9rem;color:#666}</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <h1>OOVEVA — Table QR generator (Legacy)</h1>
+  <p class="small">Open a table QR on a customer's phone to place orders. Click a card to open the table page.</p>
+  <div style="margin:14px 0"><a href="/admin.html">Open Admin Dashboard</a></div>
+
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
+    <div><a href="/admin.html">Open Admin Dashboard</a> (requires login)</div>
+    <div><a href="/login.html">Admin Login</a></div>
+  </div>
+
+  <div class="grid" id="tables"></div>
+
+  <script>
+    const TABLES = Array.from({length:8}, (_,i)=>'T' + (i+1));
+    const container = document.getElementById('tables');
+    TABLES.forEach(t => {
+      const card = document.createElement('div'); card.className='card';
+      const title = document.createElement('div'); title.innerText = 'Table ' + t; title.style.fontWeight='700';
+      const qwrap = document.createElement('div'); qwrap.style.margin='12px auto';
+      const qr = document.createElement('div'); qr.style.width='140px'; qr.style.height='140px'; qr.style.margin='0 auto';
+      qwrap.appendChild(qr);
+      const link = location.origin + '/table.html?table=' + encodeURIComponent(t);
+      new QRCode(qr, { text: link, width: 140, height: 140 });
+      const openBtn = document.createElement('a'); openBtn.href = '/table.html?table=' + encodeURIComponent(t); openBtn.innerText='Open Table'; openBtn.style.display='inline-block'; openBtn.style.marginTop='10px'; openBtn.style.padding='8px 10px'; openBtn.style.background='#2d5a3f'; openBtn.style.color='white'; openBtn.style.borderRadius='6px';
+      const printBtn = document.createElement('button'); printBtn.innerText='Print QR'; printBtn.style.marginLeft='8px'; printBtn.style.padding='8px 10px'; printBtn.style.border='1px solid #ccc'; printBtn.style.background='white'; printBtn.style.borderRadius='6px';
+      printBtn.addEventListener('click', ()=>{
+        const img = qr.querySelector('img') || qr.querySelector('canvas');
+        const w = window.open('','_blank');
+        w.document.write('<html><head><title>Print QR</title><style>body{display:flex;align-items:center;justify-content:center;height:100vh;margin:0} .wrap{text-align:center;font-family:Arial}</style></head><body><div class="wrap"><h2>Table '+t+'</h2></div></body></html>');
+        if (img){ const clone = img.cloneNode(true); w.document.body.querySelector('.wrap').appendChild(clone); }
+        w.document.close();
+        w.focus();
+        setTimeout(()=>{ w.print(); },300);
+      });
+      card.appendChild(title); card.appendChild(qwrap); const actions = document.createElement('div'); actions.appendChild(openBtn); actions.appendChild(printBtn); card.appendChild(actions);
+      container.appendChild(card);
+    });
+  </script>
+</body>
+</html>

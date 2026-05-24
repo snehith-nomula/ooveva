@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OOVEVA — Table QR Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #F5EFE0;
+    --beige: #EAE0CA;
+    --warm-white: #FAF6EE;
+    --olive: #3D5A3E;
+    --olive-light: #5A7A5B;
+    --olive-dark: #2A3D2B;
+    --brown: #7A5C3A;
+    --brown-light: #C4955A;
+    --charcoal: #2C2C2A;
+    --text-muted: #7A7468;
+    --gold: #C4955A;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--warm-white);
+    color: var(--charcoal);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+
+  nav.scrolled {
+    background: rgba(245, 239, 224, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(61, 90, 62, 0.12);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--olive-dark);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--charcoal);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--olive); }
+
+  .nav-cta {
+    background: var(--olive);
+    color: var(--cream) !important;
+    padding: 0.5rem 1.3rem;
+    border-radius: 2px;
+  }
+
+  .nav-cta:hover { background: var(--olive-dark); }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+
+  .hamburger span {
+    width: 24px;
+    height: 2px;
+    background: var(--charcoal);
+    transition: all 0.3s;
+    display: block;
+  }
+
+  #hero {
+    min-height: 100vh;
+    background: var(--olive-dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 6rem 2rem 4rem;
+  }
+
+  .hero-bg-pattern {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(90, 122, 91, 0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(196, 149, 90, 0.15) 0%, transparent 60%);
+  }
+
+  .hero-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(234, 224, 202, 0.08);
+  }
+
+  .hero-ring:nth-child(1) { width: 500px; height: 500px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  .hero-ring:nth-child(2) { width: 700px; height: 700px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  .hero-ring:nth-child(3) { width: 950px; height: 950px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+  .hero-content { position: relative; z-index: 2; max-width: 780px; }
+
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.4s forwards;
+  }
+
+  .hero-tagline {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: rgba(245, 239, 224, 0.6);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.6s forwards;
+  }
+
+  .hero-divider {
+    margin: 2rem auto;
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s forwards;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: rgba(245, 239, 224, 0.75);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.8s forwards;
+  }
+
+  .hero-actions {
+    margin-top: 2.8rem;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.9s 1s forwards;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--olive-dark);
+    padding: 0.9rem 2.2rem;
+    font-size: 0.82rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.25s;
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background: var(--cream);
+    transform: translateY(-2px);
+  }
+
+  .btn-outline {
+    border: 1px solid rgba(245, 239, 224, 0.4);
+    color: var(--cream);
+    padding: 0.9rem 2.2rem;
+    font-size: 0.82rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.25s;
+    display: inline-block;
+    background: none;
+    cursor: pointer;
+  }
+
+  .btn-outline:hover {
+    background: rgba(245, 239, 224, 0.08);
+    border-color: var(--cream);
+  }
+
+  section { padding: 6rem 2rem; }
+
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 600;
+    color: var(--olive-dark);
+    line-height: 1.2;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  #qr-section { background: var(--cream); }
+
+  .qr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .qr-card {
+    background: var(--warm-white);
+    padding: 2rem 1.8rem;
+    border-radius: 4px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    text-align: center;
+    transition: all 0.3s;
+    border: 1px solid rgba(61,90,62,0.08);
+  }
+
+  .qr-card:hover {
+    background: var(--white);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    transform: translateY(-4px);
+  }
+
+  .table-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--olive-dark);
+    margin-bottom: 1rem;
+  }
+
+  .qr-wrapper {
+    background: white;
+    padding: 1rem;
+    border-radius: 3px;
+    display: inline-block;
+    margin: 1.5rem auto;
+    border: 1px solid rgba(61,90,62,0.1);
+  }
+
+  .qr-wrapper > div {
+    width: 160px !important;
+    height: 160px !important;
+    margin: 0 auto !important;
+  }
+
+  .qr-wrapper > div > * {
+    width: 160px !important;
+    height: 160px !important;
+  }
+
+  .qr-actions {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .qr-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.2rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 3px;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+    font-family: 'Jost', sans-serif;
+  }
+
+  .qr-btn-primary {
+    background: var(--olive);
+    color: var(--cream);
+  }
+
+  .qr-btn-primary:hover {
+    background: var(--olive-dark);
+  }
+
+  .qr-btn-secondary {
+    background: var(--beige);
+    color: var(--charcoal);
+    border: 1px solid rgba(61,90,62,0.2);
+  }
+
+  .qr-btn-secondary:hover {
+    background: var(--cream);
+  }
+
+  .info-section {
+    background: var(--warm-white);
+    padding: 2.5rem;
+    border-radius: 4px;
+    border: 1px solid rgba(61,90,62,0.1);
+    margin-top: 3rem;
+  }
+
+  .info-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--olive-dark);
+    margin-bottom: 1rem;
+  }
+
+  .info-text {
+    color: var(--text-muted);
+    line-height: 1.7;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+  }
+
+  .info-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .info-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--olive);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: color 0.2s;
+  }
+
+  .info-link:hover { color: var(--olive-dark); }
+
+  footer {
+    background: var(--olive-dark);
+    color: var(--cream);
+    padding: 3.5rem 2rem 2rem;
+    margin-top: 4rem;
+  }
+
+  .footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid rgba(245,239,224,0.1);
+  }
+
+  .footer-brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  .footer-bottom {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-top: 1.8rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-copy {
+    font-size: 0.78rem;
+    color: rgba(245,239,224,0.4);
+    font-weight: 300;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    nav { padding: 1rem 1.5rem; }
+    section { padding: 4rem 1.5rem; }
+    .qr-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">OOVEVA</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Café</a></li>
+    <li><a href="#qr-section">Table QR</a></li>
+    <li><a href="/admin.html" class="nav-cta">Admin</a></li>
+  </ul>
+  <button class="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-pattern"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Digital Check-In</p>
+    <h1 class="hero-title">Table QR Generator</h1>
+    <p class="hero-tagline">Scan to Order • Fast • Easy</p>
+    <div class="hero-divider"></div>
+    <p class="hero-sub">Open your table's unique QR code and start ordering</p>
+    <div class="hero-actions">
+      <a href="#qr-section" class="btn-primary">View All Tables</a>
+      <a href="index.html" class="btn-outline">Visit Website</a>
+    </div>
+  </div>
+</section>
+
+<!-- QR SECTION -->
+<section id="qr-section">
+  <div class="container">
+    <span class="section-label reveal">Interactive Tables</span>
+    <h2 class="section-title reveal">Scan to Start <em>Ordering</em></h2>
+    <div class="qr-grid" id="tables"></div>
+
+    <div class="info-section reveal">
+      <div class="info-title">🔗 How It Works</div>
+      <div class="info-text">
+        <strong>For Customers:</strong> Scan any table's QR code with your phone to open the ordering interface. Place your order, and it will appear on the admin dashboard in real-time.
+      </div>
+      <div class="info-text">
+        <strong>For Staff:</strong> <a href="/login.html" style="color:var(--olive);font-weight:600;">Login to the Admin Dashboard</a> to manage orders, mark items as delivered, and handle checkouts.
+      </div>
+      <div class="info-links">
+        <a href="index.html" class="info-link">← Back to Café Website</a>
+        <a href="/admin.html" class="info-link">Admin Dashboard →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand-name">OOVEVA</div>
+      <div style="font-size:0.85rem; color:rgba(245,239,224,0.6); letter-spacing:0.1em; text-transform:uppercase;">The In House Café</div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 OOVEVA — Modern Ordering System</span>
+  </div>
+</footer>
+
+<script>
+  // Nav scroll effect
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Generate QR codes
+  const TABLES = Array.from({length:8}, (_,i)=>'T' + (i+1));
+  const container = document.getElementById('tables');
+  
+  TABLES.forEach(table => {
+    const card = document.createElement('div');
+    card.className = 'qr-card reveal';
+    
+    const name = document.createElement('div');
+    name.className = 'table-name';
+    name.innerText = table;
+    
+    const qrWrapper = document.createElement('div');
+    qrWrapper.className = 'qr-wrapper';
+    const qrDiv = document.createElement('div');
+    qrDiv.style.width = '160px';
+    qrDiv.style.height = '160px';
+    qrDiv.style.margin = '0 auto';
+    qrWrapper.appendChild(qrDiv);
+    
+    const link = location.origin + '/table.html?table=' + encodeURIComponent(table);
+    new QRCode(qrDiv, { text: link, width: 160, height: 160 });
+    
+    const actions = document.createElement('div');
+    actions.className = 'qr-actions';
+    
+    const openBtn = document.createElement('a');
+    openBtn.href = '/table.html?table=' + encodeURIComponent(table);
+    openBtn.className = 'qr-btn qr-btn-primary';
+    openBtn.innerHTML = '<i class="fas fa-arrow-right" style="font-size:0.7rem;"></i> Open Table';
+    
+    const printBtn = document.createElement('button');
+    printBtn.className = 'qr-btn qr-btn-secondary';
+    printBtn.innerHTML = '<i class="fas fa-print" style="font-size:0.7rem;"></i> Print QR';
+    printBtn.addEventListener('click', () => {
+      const img = qrDiv.querySelector('img') || qrDiv.querySelector('canvas');
+      const w = window.open('','_blank');
+      w.document.write('<html><head><title>Print QR - ' + table + '</title><style>body{display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f7f5f0} .wrap{text-align:center;font-family:Arial} .wrap h2{margin-bottom:1rem;color:#2A3D2B} .print-info{font-size:0.8rem;color:#666;margin-top:1rem}</style></head><body><div class="wrap"><h2>Table ' + table + '</h2><div class="print-info">Scan this QR code to order</div></div></body></html>');
+      if (img){ const clone = img.cloneNode(true); w.document.body.querySelector('.wrap').appendChild(clone); }
+      w.document.close();
+      w.focus();
+      setTimeout(()=>{ w.print(); },300);
+    });
+    
+    actions.appendChild(openBtn);
+    actions.appendChild(printBtn);
+    
+    card.appendChild(name);
+    card.appendChild(qrWrapper);
+    card.appendChild(actions);
+    
+    container.appendChild(card);
+  });
+
+  // Scroll reveal animation
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { 
+      if (e.isIntersecting) { 
+        e.target.classList.add('visible'); 
+      } 
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

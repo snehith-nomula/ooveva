@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OOVEVA — Table Order</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--cream:#F5EFE0;--beige:#EAE0CA;--warm-white:#FAF6EE;--olive:#3D5A3E;--olive-dark:#2A3D2B;--gold:#C4955A;--charcoal:#2C2C2A;--text-muted:#7A7468}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family:'Jost',sans-serif;background:var(--warm-white);color:var(--charcoal)}
+    .wrap{max-width:1220px;margin:0 auto;padding:28px 20px 40px}
+    header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-mark{width:52px;height:52px;border-radius:999px;background:linear-gradient(145deg,var(--olive-dark),#203021);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(42,61,43,.18), inset 0 0 0 1px rgba(245,239,224,.12)}
+    .brand-mark svg{width:28px;height:28px;display:block}
+    .brand-text{display:flex;flex-direction:column;gap:4px}
+    .brand-name{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:700;letter-spacing:.04em;color:var(--olive-dark);line-height:1}
+    .brand-sub{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+    .eyebrow{font-size:.74rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+    .title{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);font-weight:600;color:var(--olive-dark)}
+    .title em{color:var(--gold);font-style:italic}
+    .table-pill{padding:8px 12px;border-radius:999px;background:var(--cream);border:1px solid rgba(61,90,62,.14);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase}
+
+    .layout{display:grid;grid-template-columns:1fr 360px;gap:22px}
+    .menu-shell{background:transparent}
+    .tabs{display:flex;gap:0;border-bottom:1px solid rgba(61,90,62,.15);overflow:auto}
+    .tab-btn{padding:.9rem 1.6rem;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;background:none;border:none;border-bottom:2px solid transparent;white-space:nowrap;font-family:'Jost',sans-serif;font-weight:500}
+    .tab-btn.active{color:var(--olive);border-bottom-color:var(--olive);background:rgba(61,90,62,.06)}
+
+    .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;background:rgba(61,90,62,.08);border:1px solid rgba(61,90,62,.08);margin-top:18px}
+    .menu-item{background:var(--warm-white);padding:1.35rem 1.3rem;display:flex;flex-direction:column;gap:.85rem}
+    .item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.9rem}
+    .item-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:600}
+    .item-desc{font-size:.9rem;color:var(--text-muted);font-weight:300;line-height:1.5;margin-top:.25rem}
+    .item-price{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:600;color:var(--olive);white-space:nowrap}
+    .badge{display:inline-block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;background:var(--olive);color:var(--cream);padding:.2rem .45rem;border-radius:1px;margin-left:.45rem;vertical-align:middle}
+
+    .qty{display:flex;justify-content:flex-end;align-items:center;gap:.5rem}
+    .qty-btn{width:30px;height:30px;border:1px solid rgba(61,90,62,.2);background:var(--cream);border-radius:4px;cursor:pointer;color:var(--olive-dark)}
+    .qty-num{min-width:28px;text-align:center;font-weight:500}
+
+    .cart{background:#fff;border:1px solid rgba(61,90,62,.12);border-radius:8px;padding:16px;position:sticky;top:18px}
+    .cart h3{font-family:'Playfair Display',serif;margin:0 0 8px;color:var(--olive-dark)}
+    .customer-form{margin-bottom:10px;padding:10px;border:1px solid rgba(61,90,62,.12);border-radius:6px;background:var(--warm-white)}
+    .customer-form label{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px}
+    .customer-form input{width:100%;padding:.55rem .6rem;border:1px solid rgba(61,90,62,.2);border-radius:4px;background:#fff;margin-bottom:8px;font-family:'Jost',sans-serif}
+    .cart-list{max-height:220px;overflow:auto;margin-bottom:8px}
+    .cart-item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(61,90,62,.15);font-size:.92rem}
+    .cart-total{font-weight:700;color:var(--olive-dark);margin-top:10px}
+    .actions{display:flex;gap:8px;margin-top:12px}
+    .btn{border:none;border-radius:4px;padding:.76rem .95rem;cursor:pointer;font-size:.8rem;letter-spacing:.11em;text-transform:uppercase}
+    .btn-primary{background:var(--olive);color:var(--cream)}
+    .btn-muted{background:var(--cream);color:var(--olive-dark);border:1px solid rgba(61,90,62,.2)}
+    .pending-box{margin-top:10px;padding:10px;border:1px solid rgba(196,149,90,.3);background:rgba(196,149,90,.08);border-radius:4px;font-size:.84rem;color:#6f5a3d}
+    .pending-actions{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .pending-btns{display:flex;gap:8px}
+
+    .history{margin-top:16px;padding-top:12px;border-top:1px solid rgba(61,90,62,.12)}
+    .history h4{margin:0 0 8px;font-size:.88rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+    .history-item{padding:8px;border:1px solid rgba(61,90,62,.12);border-radius:4px;margin-bottom:8px;background:var(--warm-white)}
+    .history-meta{font-size:.76rem;color:var(--text-muted);margin-bottom:4px}
+    .history-status{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase}
+    .st-pending{color:#8a6d3b}
+    .st-sent{color:var(--olive)}
+    .st-cancelled{color:#b24a3e}
+    .summary{margin-top:14px;padding-top:12px;border-top:1px solid rgba(61,90,62,.12)}
+    .summary h4{margin:0 0 8px;font-size:.88rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+    .summary-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(61,90,62,.15);font-size:.9rem}
+    .summary-total{margin-top:8px;font-weight:700;color:var(--olive-dark)}
+
+    .setup-overlay{position:fixed;inset:0;background:rgba(42,61,43,.72);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+    .setup-card{width:min(420px,100%);background:var(--warm-white);border-radius:14px;padding:22px;border:1px solid rgba(245,239,224,.24);box-shadow:0 20px 60px rgba(0,0,0,.2)}
+    .setup-card h2{margin:0 0 6px;font-family:'Playfair Display',serif;color:var(--olive-dark)}
+    .setup-card p{margin:0 0 14px;color:var(--text-muted);font-size:.92rem;line-height:1.5}
+    .setup-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+    .hidden{display:none !important}
+
+    .occupied-card{width:min(460px,100%);background:var(--warm-white);border-radius:14px;padding:22px;border:1px solid rgba(245,239,224,.24);box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center}
+    .occupied-card h2{margin:0 0 8px;font-family:'Playfair Display',serif;color:var(--olive-dark)}
+    .occupied-card p{margin:0;color:var(--text-muted);line-height:1.5}
+
+    .toast{position:fixed;right:18px;bottom:18px;background:var(--olive);color:var(--cream);padding:12px 14px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.12);opacity:0;transform:translateY(8px);transition:all .25s}
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    @media(max-width:980px){.layout{grid-template-columns:1fr}.cart{position:relative;top:auto}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 18h10a4 4 0 0 0 4-4V8H8a4 4 0 0 0-4 4v6Z" stroke="#F5EFE0" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M8 8V5.8A1.8 1.8 0 0 1 9.8 4h4.4A1.8 1.8 0 0 1 16 5.8V8" stroke="#F5EFE0" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M12 9v5M14.5 9v5M17 9v5" stroke="#C4955A" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">OOVEVA</div>
+            <div class="brand-sub">The In House Café</div>
+          </div>
+        </div>
+        <div class="eyebrow">What We Serve</div>
+        <div class="title">The <em>Menu</em></div>
+      </div>
+      <div class="table-pill" id="tablePill"></div>
+    </header>
+
+    <div class="layout">
+      <main class="menu-shell">
+        <div class="tabs" id="tabs"></div>
+        <div class="menu-grid" id="menuGrid"></div>
+      </main>
+
+      <aside class="cart" id="cartBox">
+        <h3>Your Order</h3>
+        <div class="customer-form">
+          <label for="customerName">Customer Name</label>
+          <input id="customerName" type="text" placeholder="Enter name" maxlength="60">
+          <label for="customerMobile">Mobile Number</label>
+          <input id="customerMobile" type="tel" placeholder="10-digit mobile" maxlength="10" inputmode="numeric">
+        </div>
+        <div class="cart-list" id="cartList">No items added</div>
+        <div class="cart-total" id="cartTotal">Total: ₹0</div>
+        <div class="actions">
+          <button id="placeBtn" class="btn btn-primary">Place Order</button>
+          <button id="clearBtn" class="btn btn-muted">Clear</button>
+          <button id="checkoutBtn" class="btn btn-muted" title="Checkout available only if no orders placed">Checkout</button>
+        </div>
+        <div id="checkoutMsg" style="margin-top:8px;padding:8px;border-radius:4px;background:rgba(196,149,90,.08);border:1px solid rgba(196,149,90,.3);font-size:.8rem;color:#6f5a3d;display:none">
+          <strong>Checkout disabled</strong> — Admin must reset this table when orders are placed.
+        </div>
+        <div id="pendingWrap"></div>
+
+        <div class="history">
+          <h4>Purchased So Far</h4>
+          <div id="historyList" style="font-size:.9rem;color:var(--text-muted)">No orders yet</div>
+        </div>
+
+        <div class="summary">
+          <h4>Items Ordered & Bill</h4>
+          <div id="summaryItems" style="font-size:.9rem;color:var(--text-muted)">No purchased items yet</div>
+          <div id="summaryTotal" class="summary-total">Total Bill: ₹0</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="occupiedOverlay" class="setup-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="occupiedTitle">
+    <div class="occupied-card">
+      <h2 id="occupiedTitle">Table in use</h2>
+      <p>This QR is currently open on another device. Please wait until checkout or ask staff to reset the table.</p>
+      <div class="setup-actions" style="justify-content:center">
+        <button id="occupiedRefresh" class="btn btn-primary" type="button">Check Again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="setupOverlay" class="setup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="setup-card">
+      <h2 id="setupTitle">Enter details once</h2>
+      <p>Please enter your name and mobile number the first time you open this table QR. We’ll remember it for this device/table.</p>
+      <label class="customer-label" for="setupName" style="display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Customer Name</label>
+      <input id="setupName" type="text" placeholder="Enter name" maxlength="60" style="width:100%;padding:.7rem .75rem;border:1px solid rgba(61,90,62,.2);border-radius:4px;background:#fff;margin-bottom:10px;font-family:'Jost',sans-serif">
+      <label class="customer-label" for="setupMobile" style="display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Mobile Number</label>
+      <input id="setupMobile" type="tel" placeholder="10-digit mobile" maxlength="10" inputmode="numeric" style="width:100%;padding:.7rem .75rem;border:1px solid rgba(61,90,62,.2);border-radius:4px;background:#fff;font-family:'Jost',sans-serif">
+      <div class="setup-actions">
+        <button id="setupSave" class="btn btn-primary" type="button">Save & Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="billOverlay" class="setup-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="billTitle">
+    <div class="occupied-card">
+      <h2 id="billTitle">Visit the Bill Counter</h2>
+      <p id="billMessage">Your bill has been sent to the counter. Please go there to complete payment.</p>
+      <div style="margin:16px 0;padding:14px;background:rgba(61,90,62,.08);border-radius:6px;border:1px solid rgba(61,90,62,.15)">
+        <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:4px">Total Amount to Pay</div>
+        <div style="font-size:1.6rem;font-weight:700;color:var(--olive-dark)">₹<span id="billAmount">0</span></div>
+      </div>
+      <div class="setup-actions" style="justify-content:center">
+        <button id="billClose" class="btn btn-muted" type="button">Okay</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite" style="display:none"></div>
+
+  <script>
+    function qs(name){ return new URLSearchParams(location.search).get(name); }
+    const TABLE = qs('table') || 'T1';
+    document.getElementById('tablePill').innerText = 'Table ' + TABLE;
+
+    const CAT_LABELS = {
+      coffee: 'Coffee',
+      bites: 'Bites & Snacks',
+      mains: 'Mains',
+      continental: 'Continental',
+      desserts: 'Desserts'
+    };
+
+    let menu = [];
+    let cart = [];
+    let activeCategory = 'coffee';
+    let history = [];
+    let tableLocked = false;
+    let tableAvailable = true;
+    let checkoutInProgress = false;
+
+    const nameInput = document.getElementById('customerName');
+    const mobileInput = document.getElementById('customerMobile');
+    const setupOverlay = document.getElementById('setupOverlay');
+    const setupName = document.getElementById('setupName');
+    const setupMobile = document.getElementById('setupMobile');
+    const setupSave = document.getElementById('setupSave');
+    const occupiedOverlay = document.getElementById('occupiedOverlay');
+    const occupiedRefresh = document.getElementById('occupiedRefresh');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const sessionKey = 'ooveva_table_session_' + TABLE;
+    const closedKey = 'ooveva_table_closed_' + TABLE;
+    let sessionId = sessionStorage.getItem(sessionKey);
+    if (!sessionId) {
+      sessionId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      sessionStorage.setItem(sessionKey, sessionId);
+    }
+    const customerKey = 'ooveva_customer_' + TABLE;
+
+    function showToast(msg){
+      const t = document.getElementById('toast');
+      t.style.display='block';
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=> t.style.display='none',250); },2500);
+    }
+
+    function getQty(id){
+      const item = cart.find(c => c.id === id);
+      return item ? item.qty : 0;
+    }
+
+    function changeQty(item, delta){
+      const existing = cart.find(c => c.id === item.id);
+      if (existing) {
+        existing.qty = Math.max(0, existing.qty + delta);
+      } else if (delta > 0) {
+        cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      }
+      cart = cart.filter(c => c.qty > 0);
+      renderMenu();
+      updateCartUI();
+    }
+
+    function renderTabs(){
+      const tabs = document.getElementById('tabs');
+      tabs.innerHTML = '';
+      Object.keys(CAT_LABELS).forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn' + (cat === activeCategory ? ' active' : '');
+        btn.innerText = CAT_LABELS[cat];
+        btn.addEventListener('click', () => {
+          activeCategory = cat;
+          renderTabs();
+          renderMenu();
+        });
+        tabs.appendChild(btn);
+      });
+    }
+
+    function renderMenu(){
+      const grid = document.getElementById('menuGrid');
+      grid.innerHTML = '';
+      const items = menu.filter(m => m.category === activeCategory);
+      if (items.length === 0) {
+        grid.innerHTML = '<div style="padding:20px;color:var(--text-muted)">No items found</div>';
+        return;
+      }
+
+      items.forEach(item => {
+        const box = document.createElement('div');
+        box.className = 'menu-item';
+
+        const top = document.createElement('div');
+        top.className = 'item-top';
+
+        const nameWrap = document.createElement('div');
+        const badge = item.badge ? `<span class="badge">${item.badge}</span>` : '';
+        nameWrap.innerHTML = `<div class="item-name">${item.name}${badge}</div><div class="item-desc">${item.desc || ''}</div>`;
+
+        const price = document.createElement('div');
+        price.className = 'item-price';
+        price.innerText = '₹' + item.price;
+
+        top.appendChild(nameWrap);
+        top.appendChild(price);
+
+        const qty = document.createElement('div');
+        qty.className = 'qty';
+        const minus = document.createElement('button');
+        minus.className = 'qty-btn';
+        minus.innerText = '−';
+        minus.addEventListener('click', () => changeQty(item, -1));
+        const num = document.createElement('div');
+        num.className = 'qty-num';
+        num.innerText = String(getQty(item.id));
+        const plus = document.createElement('button');
+        plus.className = 'qty-btn';
+        plus.innerText = '+';
+        plus.addEventListener('click', () => changeQty(item, 1));
+        qty.appendChild(minus);
+        qty.appendChild(num);
+        qty.appendChild(plus);
+
+        box.appendChild(top);
+        box.appendChild(qty);
+        grid.appendChild(box);
+      });
+    }
+
+    function updateCartUI(){
+      const list = document.getElementById('cartList');
+      const totalEl = document.getElementById('cartTotal');
+      list.innerHTML = '';
+      if (cart.length === 0) {
+        list.innerText = 'No items added';
+        totalEl.innerText = 'Total: ₹0';
+        return;
+      }
+
+      let total = 0;
+      cart.forEach(c => {
+        total += c.qty * c.price;
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `<div>${c.qty} × ${c.name}</div><div>₹${c.qty * c.price}</div>`;
+        list.appendChild(row);
+      });
+      totalEl.innerText = 'Total: ₹' + total;
+    }
+
+    function renderHistory(){
+      const host = document.getElementById('historyList');
+      host.innerHTML = '';
+      if (history.length === 0) {
+        host.innerText = 'No orders yet';
+        renderSummary();
+        return;
+      }
+
+      history.slice().reverse().forEach(h => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        const statusCls = h.status === 'sent' ? 'st-sent' : (h.status === 'cancelled' ? 'st-cancelled' : 'st-pending');
+        const itemsText = h.items.map(i => `${i.qty}×${i.name}${i.cancelled ? ' (cancelled)' : ''}`).join(', ');
+        div.innerHTML = `
+          <div class="history-meta">${new Date(h.ts).toLocaleTimeString()} · #${h.orderId.slice(-6)}</div>
+          <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:4px">${h.customerName || '-'} · ${h.customerMobile || '-'}</div>
+          <div>${itemsText}</div>
+          <div class="history-status ${statusCls}">${h.status}</div>
+        `;
+        host.appendChild(div);
+      });
+      renderSummary();
+    }
+
+    function renderSummary(){
+      const itemsHost = document.getElementById('summaryItems');
+      const totalHost = document.getElementById('summaryTotal');
+      const checkoutMsg = document.getElementById('checkoutMsg');
+      const effectiveOrders = history.filter(h => h.status !== 'cancelled');
+      const map = new Map();
+      let grandTotal = 0;
+
+      effectiveOrders.forEach(order => {
+        order.items.forEach(it => {
+          if (it.cancelled) return;
+          const prev = map.get(it.id) || { name: it.name, qty: 0, amount: 0 };
+          prev.qty += it.qty;
+          prev.amount += it.qty * it.price;
+          map.set(it.id, prev);
+          grandTotal += it.qty * it.price;
+        });
+      });
+
+      itemsHost.innerHTML = '';
+      if (map.size === 0) {
+        itemsHost.innerText = 'No purchased items yet';
+        totalHost.innerText = 'Total Bill: ₹0';
+        checkoutBtn.disabled = checkoutInProgress || sessionStorage.getItem(closedKey) === '1' || !tableAvailable;
+        checkoutMsg.style.display = 'none';
+        return;
+      }
+
+      Array.from(map.values()).forEach(entry => {
+        const row = document.createElement('div');
+        row.className = 'summary-row';
+        row.innerHTML = `<div>${entry.qty} × ${entry.name}</div><div>₹${entry.amount}</div>`;
+        itemsHost.appendChild(row);
+      });
+
+      totalHost.innerText = 'Total Bill: ₹' + grandTotal;
+      checkoutBtn.disabled = checkoutInProgress || sessionStorage.getItem(closedKey) === '1' || !tableAvailable;
+      checkoutMsg.style.display = 'block';
+    }
+
+    function showPendingCancel(orderId, cancelUntil){
+      const host = document.getElementById('pendingWrap');
+      host.innerHTML = '';
+
+      const box = document.createElement('div');
+      box.className = 'pending-box';
+      const text = document.createElement('div');
+      text.innerText = 'Order queued. You can cancel within 01:00 before it reaches admin.';
+
+      const row = document.createElement('div');
+      row.className = 'pending-actions';
+
+      const timer = document.createElement('span');
+      timer.style.fontWeight = '600';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'btn btn-muted';
+      cancelBtn.style.padding = '.4rem .6rem';
+      cancelBtn.style.fontSize = '.7rem';
+      cancelBtn.style.letterSpacing = '.08em';
+      cancelBtn.innerText = 'Cancel Order';
+
+      const confirmBtn = document.createElement('button');
+      confirmBtn.className = 'btn btn-primary';
+      confirmBtn.style.padding = '.4rem .6rem';
+      confirmBtn.style.fontSize = '.7rem';
+      confirmBtn.style.letterSpacing = '.08em';
+      confirmBtn.innerText = 'Confirm Now';
+
+      let interval = null;
+      function tick(){
+        const leftMs = Math.max(0, cancelUntil - Date.now());
+        const sec = Math.ceil(leftMs / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        timer.innerText = mm + ':' + ss;
+        if (leftMs <= 0) {
+          clearInterval(interval);
+          cancelBtn.disabled = true;
+          cancelBtn.style.opacity = '.6';
+          box.remove();
+        }
+      }
+      tick();
+      interval = setInterval(tick, 500);
+
+      cancelBtn.addEventListener('click', async () => {
+        cancelBtn.disabled = true;
+        confirmBtn.disabled = true;
+        const res = await fetch('/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId })
+        });
+        const j = await res.json();
+        if (j.ok) {
+          showToast('Order cancelled');
+          const h = history.find(x => x.orderId === orderId);
+          if (h) h.status = 'cancelled';
+          renderHistory();
+          clearInterval(interval);
+          box.remove();
+        } else {
+          showToast('Cancel failed: ' + (j.error || '')); 
+          cancelBtn.disabled = false;
+          confirmBtn.disabled = false;
+        }
+      });
+
+      confirmBtn.addEventListener('click', async () => {
+        confirmBtn.disabled = true;
+        cancelBtn.disabled = true;
+        const res = await fetch('/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId })
+        });
+        const j = await res.json();
+        if (j.ok) {
+          const h = history.find(x => x.orderId === orderId);
+          if (h) h.status = 'sent';
+          renderHistory();
+          showToast('Order confirmed and sent to admin');
+          clearInterval(interval);
+          box.remove();
+        } else {
+          showToast('Confirm failed: ' + (j.error || ''));
+          confirmBtn.disabled = false;
+          cancelBtn.disabled = false;
+        }
+      });
+
+      row.appendChild(timer);
+      const btnWrap = document.createElement('div');
+      btnWrap.className = 'pending-btns';
+      btnWrap.appendChild(confirmBtn);
+      btnWrap.appendChild(cancelBtn);
+      row.appendChild(btnWrap);
+      box.appendChild(text);
+      box.appendChild(row);
+      host.appendChild(box);
+
+      setTimeout(() => {
+        const h = history.find(x => x.orderId === orderId);
+        if (h && h.status === 'queued') {
+          h.status = 'sent';
+          renderHistory();
+        }
+      }, Math.max(0, cancelUntil - Date.now()) + 300);
+    }
+
+    async function loadTableOrders(){
+      const r = await fetch('/table-orders?table=' + encodeURIComponent(TABLE) + '&sessionId=' + encodeURIComponent(sessionId));
+      const j = await r.json();
+      if (!j.orders || !Array.isArray(j.orders)) return;
+      history = j.orders.map(o => ({
+        orderId: o.id,
+        items: o.items || [],
+        ts: o.ts,
+        status: o.status,
+        cancelUntil: o.cancelUntil,
+        customerName: o.customerName,
+        customerMobile: o.customerMobile
+      }));
+      renderHistory();
+
+      const pending = history.filter(h => h.status === 'queued' && h.cancelUntil && h.cancelUntil > Date.now());
+      if (pending.length > 0) {
+        const latest = pending[pending.length - 1];
+        showPendingCancel(latest.orderId, latest.cancelUntil);
+      }
+    }
+
+    async function loadMenu(){
+      const r = await fetch('/menu');
+      const j = await r.json();
+      menu = j.menu;
+      renderTabs();
+      renderMenu();
+      updateCartUI();
+      await loadTableOrders();
+      if (history.length === 0) renderSummary();
+      await openTableLock();
+    }
+
+    async function openTableLock(){
+      if (sessionStorage.getItem(closedKey) === '1') {
+        tableLocked = false;
+        tableAvailable = false;
+        occupiedOverlay.classList.remove('hidden');
+        occupiedOverlay.querySelector('h2').innerText = 'Table released';
+        occupiedOverlay.querySelector('p').innerText = 'This table has already been checked out on this device.';
+        setupOverlay.classList.add('hidden');
+        document.getElementById('placeBtn').disabled = true;
+        document.getElementById('clearBtn').disabled = true;
+        checkoutBtn.disabled = true;
+        return false;
+      }
+      try {
+        const res = await fetch('/table-open', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ table: TABLE, sessionId })
+        });
+        const j = await res.json();
+        if (res.ok && j.ok) {
+          tableLocked = true;
+          tableAvailable = true;
+          occupiedOverlay.classList.add('hidden');
+          updateCartUI();
+          renderMenu();
+          ensureCustomerSetup();
+          return true;
+        }
+        tableLocked = false;
+        tableAvailable = false;
+        occupiedOverlay.classList.remove('hidden');
+        setupOverlay.classList.add('hidden');
+        return false;
+      } catch {
+        tableLocked = false;
+        tableAvailable = false;
+        occupiedOverlay.classList.remove('hidden');
+        return false;
+      }
+    }
+
+    async function syncTableState(){
+      if (!sessionId) return;
+      if (sessionStorage.getItem(closedKey) === '1') return;
+      try {
+        const res = await fetch('/table-status?table=' + encodeURIComponent(TABLE) + '&sessionId=' + encodeURIComponent(sessionId));
+        const j = await res.json();
+        if (!j.ok) return;
+        if (j.state === 'occupied') {
+          tableLocked = false;
+          tableAvailable = false;
+          occupiedOverlay.classList.remove('hidden');
+          setupOverlay.classList.add('hidden');
+          document.getElementById('placeBtn').disabled = true;
+          document.getElementById('clearBtn').disabled = true;
+          checkoutBtn.disabled = true;
+          return;
+        }
+        if (j.state === 'free') {
+          tableLocked = false;
+          tableAvailable = false;
+          occupiedOverlay.classList.remove('hidden');
+          occupiedOverlay.querySelector('h2').innerText = 'Table released';
+          occupiedOverlay.querySelector('p').innerText = 'This table is no longer active. Please scan again if you want to start a new dine-in.';
+          document.getElementById('placeBtn').disabled = true;
+          document.getElementById('clearBtn').disabled = true;
+          checkoutBtn.disabled = true;
+          return;
+        }
+        tableLocked = true;
+        tableAvailable = true;
+        occupiedOverlay.classList.add('hidden');
+        document.getElementById('placeBtn').disabled = false;
+        document.getElementById('clearBtn').disabled = false;
+        checkoutBtn.disabled = false;
+      } catch {}
+    }
+
+    async function placeOrder(){
+      const customerName = nameInput.value.trim();
+      const customerMobile = mobileInput.value.trim();
+      if (!customerName) {
+        showToast('Please enter customer name');
+        nameInput.focus();
+        return;
+      }
+      if (!/^\d{10}$/.test(customerMobile)) {
+        showToast('Please enter a valid 10-digit mobile number');
+        mobileInput.focus();
+        return;
+      }
+
+      if (cart.length === 0) {
+        alert('Please add items');
+        return;
+      }
+      if (!tableAvailable) {
+        showToast('Table is not active');
+        return;
+      }
+
+      const payloadItems = cart.map(c => ({ ...c }));
+      const res = await fetch('/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: TABLE, items: payloadItems, customerName, customerMobile, sessionId })
+      });
+      const j = await res.json();
+      if (!j.ok) {
+        showToast('Order failed: ' + (j.error || ''));
+        return;
+      }
+
+      localStorage.setItem(customerKey, JSON.stringify({ customerName, customerMobile }));
+
+      history.push({
+        orderId: j.orderId,
+        items: payloadItems,
+        ts: Date.now(),
+        status: 'queued',
+        cancelUntil: j.cancelUntil,
+        customerName,
+        customerMobile
+      });
+      renderHistory();
+
+      cart = [];
+      updateCartUI();
+      renderMenu();
+
+      showToast('Order placed. You can cancel for 1 minute.');
+      showPendingCancel(j.orderId, j.cancelUntil || (Date.now() + 60000));
+    }
+
+    function finalizeCheckout(messageTitle, messageBody){
+      checkoutInProgress = false;
+      sessionStorage.setItem(closedKey, '1');
+      sessionStorage.removeItem('pendingCheckoutId_' + TABLE);
+      history = [];
+      renderHistory();
+      tableLocked = false;
+      tableAvailable = false;
+      document.getElementById('billOverlay').classList.add('hidden');
+      occupiedOverlay.querySelector('h2').innerText = messageTitle;
+      occupiedOverlay.querySelector('p').innerText = messageBody;
+      occupiedOverlay.classList.remove('hidden');
+      document.getElementById('placeBtn').disabled = true;
+      document.getElementById('clearBtn').disabled = true;
+      checkoutBtn.disabled = true;
+      showToast('Payment completed');
+    }
+
+    async function checkoutTable(){
+      if (!tableAvailable || checkoutInProgress) return;
+      checkoutInProgress = true;
+      checkoutBtn.disabled = true;
+      const res = await fetch('/table-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: TABLE, sessionId })
+      });
+      const j = await res.json();
+      if (!j.ok) {
+        checkoutInProgress = false;
+        checkoutBtn.disabled = false;
+        showToast(j.error || 'Checkout failed');
+        return;
+      }
+
+      if (j.directCheckout) {
+        checkoutInProgress = false;
+        finalizeCheckout('Table released', 'Checkout complete. This table is open for the next customer.');
+        return;
+      }
+
+      const billAmount = document.getElementById('billAmount');
+      billAmount.innerText = String(j.totalAmount || 0);
+      document.getElementById('billMessage').innerText = j.message || 'Please visit the bill counter.';
+      document.getElementById('billOverlay').classList.remove('hidden');
+      occupiedOverlay.classList.add('hidden');
+      sessionStorage.setItem('pendingCheckoutId_' + TABLE, j.checkoutId);
+      document.getElementById('placeBtn').disabled = true;
+      document.getElementById('clearBtn').disabled = true;
+      checkoutBtn.disabled = true;
+      showToast('Bill request sent to admin');
+    }
+
+    function clearCart(){
+      cart = [];
+      updateCartUI();
+      renderMenu();
+    }
+
+    document.getElementById('placeBtn').addEventListener('click', placeOrder);
+    document.getElementById('clearBtn').addEventListener('click', clearCart);
+    checkoutBtn.addEventListener('click', checkoutTable);
+    occupiedRefresh.addEventListener('click', async () => {
+      sessionStorage.removeItem(closedKey);
+      sessionStorage.removeItem(sessionKey);
+      location.reload();
+    });
+
+    mobileInput.addEventListener('input', () => {
+      mobileInput.value = mobileInput.value.replace(/\D/g, '').slice(0, 10);
+    });
+
+    (function hydrateCustomer(){
+      try {
+        const saved = JSON.parse(localStorage.getItem(customerKey) || '{}');
+        if (saved.customerName) nameInput.value = saved.customerName;
+        if (saved.customerMobile) mobileInput.value = saved.customerMobile;
+      } catch {}
+    })();
+
+    if (sessionStorage.getItem(closedKey) === '1') {
+      occupiedOverlay.classList.remove('hidden');
+      occupiedOverlay.querySelector('h2').innerText = 'Table released';
+      occupiedOverlay.querySelector('p').innerText = 'This table has already been checked out on this device.';
+      document.getElementById('placeBtn').disabled = true;
+      document.getElementById('clearBtn').disabled = true;
+      checkoutBtn.disabled = true;
+    }
+
+    function openSetup(){
+      setupOverlay.classList.remove('hidden');
+      setupName.value = nameInput.value || '';
+      setupMobile.value = mobileInput.value || '';
+      setTimeout(() => setupName.focus(), 50);
+    }
+
+    function closeSetup(){
+      setupOverlay.classList.add('hidden');
+    }
+
+    function ensureCustomerSetup(){
+      const hasSaved = !!(nameInput.value.trim() && /^\d{10}$/.test(mobileInput.value.trim()));
+      if (!hasSaved) openSetup();
+      else closeSetup();
+    }
+
+    setupMobile.addEventListener('input', () => {
+      setupMobile.value = setupMobile.value.replace(/\D/g, '').slice(0, 10);
+    });
+
+    setupSave.addEventListener('click', () => {
+      const customerName = setupName.value.trim();
+      const customerMobile = setupMobile.value.trim();
+      if (!customerName) {
+        showToast('Please enter customer name');
+        setupName.focus();
+        return;
+      }
+      if (!/^\d{10}$/.test(customerMobile)) {
+        showToast('Please enter a valid 10-digit mobile number');
+        setupMobile.focus();
+        return;
+      }
+      nameInput.value = customerName;
+      mobileInput.value = customerMobile;
+      localStorage.setItem(customerKey, JSON.stringify({ customerName, customerMobile }));
+      closeSetup();
+      showToast('Saved for this table/device');
+    });
+
+    nameInput.closest('.customer-form').classList.add('hidden');
+    mobileInput.closest('.customer-form').classList.add('hidden');
+
+    loadMenu();
+    setInterval(syncTableState, 10000);
+    setInterval(loadTableOrders, 10000);
+
+    const wsProto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(wsProto + '://' + window.location.host);
+    ws.addEventListener('message', (event) => {
+      try {
+        const msg = JSON.parse(event.data);
+        // checkout processed for this table/session
+        if (msg.type === 'checkout_processed' && msg.data) {
+          const pendingId = sessionStorage.getItem('pendingCheckoutId_' + TABLE);
+          if (pendingId && pendingId === msg.data.checkoutId && msg.data.sessionId === sessionId) {
+            finalizeCheckout('Checkout complete', 'Payment received. Thank you for dining with us!');
+          }
+        }
+        // order changes from admin — reload table orders so customer sees cancellations/updates
+        if (['new_order','order_cancelled','order_updated','order_undelivered','cancel_order'].includes(msg.type)) {
+          loadTableOrders();
+        }
+      } catch (e) {}
+    });
+
+    document.getElementById('billClose').addEventListener('click', () => {
+      document.getElementById('billOverlay').classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
