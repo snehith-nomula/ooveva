@@ -78,7 +78,15 @@ app.post('/login', (req, res) => {
   if (password !== ADMIN_PASSWORD) return res.status(401).json({ error: 'invalid' });
   const token = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
   sessions.set(token, { created: Date.now() });
-  res.setHeader('Set-Cookie', `adm_tkn=${token}; HttpOnly; Path=/; Max-Age=3600`);
+  const cookieParts = [
+    `adm_tkn=${token}`,
+    'HttpOnly',
+    'Path=/',
+    'Max-Age=3600',
+    'SameSite=Lax'
+  ];
+  if (process.env.NODE_ENV === 'production') cookieParts.push('Secure');
+  res.setHeader('Set-Cookie', cookieParts.join('; '));
   res.json({ ok: true });
 });
 
@@ -533,4 +541,5 @@ wss.on('connection', (ws, req) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+const HOST = process.env.HOST || '0.0.0.0';
+server.listen(PORT, HOST, () => console.log(`Server running on http://${HOST}:${PORT}`));
